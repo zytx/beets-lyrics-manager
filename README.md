@@ -1,19 +1,21 @@
 # beets-lyrics-manager
 
-一个beets插件，用于在导入音乐文件时自动管理歌词文件（.lrc），并在移动歌曲时同步移动歌词文件。
+A beets plugin for automatically managing lyrics files (.lrc) when importing music files and synchronizing lyrics files when moving songs.
 
-## 功能特性
+[中文文档](README_CN.md) | [English](README.md)
 
-- **导入时复制歌词**: 在导入音乐文件时，自动查找同名的歌词文件（.lrc）并复制到目标目录
-- **移动时同步**: 当使用beets移动音乐文件时，自动移动对应的歌词文件
-- **重命名歌词**: 根据新的音乐文件名自动重命名歌词文件
-- **支持多种操作**: 支持复制、移动、链接、硬链接、重链接等所有beets文件操作
-- **统一处理逻辑**: 所有歌词文件操作使用统一的方法，确保一致的行为和错误处理
-- **可配置**: 支持自定义歌词文件扩展名和其他选项
+## Features
 
-## 安装
+- **Copy lyrics on import**: Automatically find and copy lyrics files (.lrc) with the same name when importing music files
+- **Synchronize on move**: Automatically move corresponding lyrics files when using beets to move music files
+- **Rename lyrics**: Automatically rename lyrics files according to new music file names
+- **Support multiple operations**: Support all beets file operations including copy, move, link, hardlink, reflink
+- **Unified processing logic**: All lyrics file operations use unified methods to ensure consistent behavior and error handling
+- **Configurable**: Support custom lyrics file extensions and other options
 
-### 方法1: 使用pip安装（推荐）
+## Installation
+
+### Method 1: Install with pip (Recommended)
 
 ```bash
 git clone https://github.com/yourusername/beets-lyrics-manager.git
@@ -21,130 +23,122 @@ cd beets-lyrics-manager
 pip install -e .
 ```
 
-这是最推荐的安装方式，因为它会正确地将插件安装到 beets 的 namespace package 中。
+This is the most recommended installation method as it correctly installs the plugin into beets' namespace package.
 
-### 方法2: 使用安装脚本
+### Method 2: Manual installation
 
-```bash
-git clone https://github.com/yourusername/beets-lyrics-manager.git
-cd beets-lyrics-manager
-python install.py
-```
-
-### 方法3: 手动安装
-
-将 `beetsplug/lyricsmanager.py` 文件复制到你的beets插件目录中：
+Copy the `beetsplug/lyricsmanager.py` file to your beets plugin directory:
 
 ```bash
-# 查找beets插件目录
+# Find beets plugin directory
 python -c "import beets; print(beets.__file__)"
-# 然后将插件文件复制到 beets/plugins/ 目录
+# Then copy the plugin file to beets/plugins/ directory
 cp beetsplug/lyricsmanager.py /path/to/beets/plugins/
 ```
 
-### 卸载
+### Uninstall
 
 ```bash
-# 如果使用pip安装
+# If installed with pip
 pip uninstall beets-lyrics-manager
 
-# 如果使用安装脚本
-python install.py uninstall
+# If manually installed, delete the plugin file directly
+rm /path/to/beets/plugins/lyricsmanager.py
 ```
 
-### 验证安装
+### Verify installation
 
-安装完成后，检查beets是否能找到插件：
+After installation, check if beets can find the plugin:
 
 ```bash
 beet config -e
 ```
 
-如果看到 `lyricsmanager` 在插件列表中，说明安装成功。
+If you see `lyricsmanager` in the plugins list, the installation was successful.
 
-## 配置
+## Configuration
 
-在你的beets配置文件（通常是 `~/.config/beets/config.yaml`）中添加：
+Add the following to your beets configuration file (usually `~/.config/beets/config.yaml`):
 
 ```yaml
 plugins:
   - lyricsmanager
 
-# 可选：自定义配置
+# Optional: Custom configuration
 lyricsmanager:
-  # 支持的歌词文件扩展名（默认: [.lrc]）
+  # Supported lyrics file extensions (default: [.lrc])
   extensions: [.lrc, .txt]
   
-  # 是否在导入时复制歌词文件（默认: true）
+  # Whether to copy lyrics files on import (default: true)
   copy_lyrics: true
   
-  # 是否在移动时移动歌词文件（默认: true）
+  # Whether to move lyrics files on move (default: true)
   move_lyrics: true
 ```
 
-## 使用方法
+## Usage
 
-安装并配置插件后，它会自动工作：
+After installing and configuring the plugin, it will work automatically:
 
-### 导入音乐文件
+### Import music files
 
 ```bash
 beet import /path/to/music/directory
 ```
 
-如果音乐文件旁边有同名的.lrc文件，插件会自动复制歌词文件到目标目录。
+If there are .lrc files with the same name next to music files, the plugin will automatically copy the lyrics files to the target directory.
 
-### 移动音乐文件
+### Move music files
 
 ```bash
 beet move artist:"Artist Name"
 ```
 
-当音乐文件被移动时，对应的歌词文件也会被移动到新位置。
+When music files are moved, the corresponding lyrics files will also be moved to the new location.
 
-### 复制音乐文件
+### Copy music files
 
 ```bash
 beet copy artist:"Artist Name" /new/destination
 ```
 
-歌词文件也会被复制到新位置。
+Lyrics files will also be copied to the new location.
 
-## 工作原理
+## How it works
 
-插件监听以下beets事件，并使用统一的歌词文件处理逻辑：
+The plugin listens to the following beets events and uses unified lyrics file processing logic:
 
-- `item_imported`: 导入时复制歌词文件
-- `item_moved`: 移动时同步移动歌词文件
-- `item_copied`: 复制时复制歌词文件
-- `item_linked`: 链接时复制歌词文件
-- `item_hardlinked`: 硬链接时复制歌词文件
-- `item_reflinked`: 重链接时复制歌词文件
+- `item_imported`: Copy lyrics files on import
+- `item_moved`: Synchronize and move lyrics files on move
+- `item_copied`: Copy lyrics files on copy
+- `item_linked`: Copy lyrics files on link
+- `item_hardlinked`: Copy lyrics files on hardlink
+- `item_reflinked`: Copy lyrics files on reflink
 
-所有操作都通过统一的 `_handle_lyrics_operation` 方法处理，确保一致的行为和错误处理。
+All operations are handled through the unified `_handle_lyrics_operation` method to ensure consistent behavior and error handling.
 
-## 文件匹配规则
+## File matching rules
 
-插件会查找与音乐文件同名的歌词文件：
+The plugin looks for lyrics files with the same name as music files:
 
-- 音乐文件: `song.mp3` → 查找: `song.lrc`
-- 音乐文件: `album_track.flac` → 查找: `album_track.lrc`
+- Music file: `song.mp3` → Look for: `song.lrc`
+- Music file: `album_track.flac` → Look for: `album_track.lrc`
 
-支持多个扩展名，按配置顺序查找。
+Supports multiple extensions, searched in the order specified in the configuration.
 
-## 日志
+## Logging
 
-插件会记录详细的操作日志：
+The plugin records detailed operation logs:
 
-- `INFO` 级别: 成功复制/移动歌词文件，格式为 "操作类型 lyrics file: 源路径 -> 目标路径"
-- `DEBUG` 级别: 详细的操作信息，包括歌词文件已存在的情况
-- `ERROR` 级别: 操作失败的错误信息，包含具体的错误原因
+- `INFO` level: Successfully copied/moved lyrics files, formatted as "Operation type lyrics file: source path -> target path"
+- `DEBUG` level: Detailed operation information, including cases where lyrics files already exist
+- `ERROR` level: Error information for failed operations, including specific error reasons
 
-使用 `beet -v` 查看详细日志。
+Use `beet -v` to view detailed logs.
 
-## 示例
+## Examples
 
-假设你有以下文件结构：
+Suppose you have the following file structure:
 
 ```
 /music/
@@ -154,7 +148,7 @@ beet copy artist:"Artist Name" /new/destination
   └── song2.lrc
 ```
 
-运行 `beet import /music` 后：
+After running `beet import /music`:
 
 ```
 /beets_library/
@@ -166,34 +160,34 @@ beet copy artist:"Artist Name" /new/destination
   │       └── 02 - Song2.lrc
 ```
 
-## 故障排除
+## Troubleshooting
 
-### 歌词文件没有被复制/移动
+### Lyrics files are not copied/moved
 
-1. 检查歌词文件是否与音乐文件同名（除了扩展名）
-2. 检查歌词文件扩展名是否在配置的 `extensions` 列表中
-3. 检查插件是否正确加载：`beet config -e`
-4. 使用 `beet -v` 查看详细日志
-5. 检查配置项 `copy_lyrics` 和 `move_lyrics` 是否设置为 `true`
+1. Check if the lyrics file has the same name as the music file (except for the extension)
+2. Check if the lyrics file extension is in the configured `extensions` list
+3. Check if the plugin is loaded correctly: `beet config -e`
+4. Use `beet -v` to view detailed logs
+5. Check if the configuration items `copy_lyrics` and `move_lyrics` are set to `true`
 
-### 权限错误
+### Permission errors
 
-确保beets有权限读取源歌词文件和写入目标目录。
+Ensure beets has permission to read source lyrics files and write to target directories.
 
-### 日志信息
+### Log information
 
-- 如果看到 "Lyrics file already in correct location" 的DEBUG信息，说明歌词文件已经在正确位置，无需操作
-- 如果看到 "Failed to copy/move lyrics file" 的ERROR信息，检查文件权限和磁盘空间
+- If you see "Lyrics file already in correct location" DEBUG message, it means the lyrics file is already in the correct location and no operation is needed
+- If you see "Failed to copy/move lyrics file" ERROR message, check file permissions and disk space
 
-## 贡献
+## Contributing
 
-欢迎提交Issue和Pull Request！
+Issues and Pull Requests are welcome!
 
-## 许可证
+## License
 
 MIT License
 
-## 致谢
+## Acknowledgments
 
-- 参考了 [beets-extrafiles](https://github.com/Holzhaus/beets-extrafiles) 插件的设计思路
-- 基于 [beets](https://beets.io/) 插件开发框架 
+- Inspired by the design approach of [beets-extrafiles](https://github.com/Holzhaus/beets-extrafiles) plugin
+- Based on the [beets](https://beets.io/) plugin development framework 
