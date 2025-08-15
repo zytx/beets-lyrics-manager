@@ -8,7 +8,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="beets-lyrics-manager",
-    version="0.0.2",
+    version="0.0.3",
     author="zytx",
     author_email="zywsad@gmail.com",
     description="A beets plugin for managing lyrics files alongside music files",
