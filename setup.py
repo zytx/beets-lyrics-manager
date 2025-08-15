@@ -8,13 +8,13 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="beets-lyrics-manager",
-    version="1.0.0",
-    author="Your Name",
-    author_email="your.email@example.com",
+    version="0.0.2",
+    author="zytx",
+    author_email="zywsad@gmail.com",
     description="A beets plugin for managing lyrics files alongside music files",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/beets-lyrics-manager",
+    url="https://github.com/zytx/beets-lyrics-manager",
     packages=find_namespace_packages(),
     classifiers=[
         "Development Status :: 4 - Beta",
