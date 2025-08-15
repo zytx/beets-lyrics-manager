@@ -1,0 +1,55 @@
+# beets配置文件示例 - 包含歌词管理插件配置
+
+# 基本配置
+directory: ~/Music
+library: ~/.config/beets/musiclibrary.blb
+
+# 插件列表
+plugins:
+  - lyricsmanager
+  - fetchart
+  - embedart
+
+# 歌词管理插件配置
+lyricsmanager:
+  # 支持的歌词文件扩展名（按优先级排序）
+  extensions: [.lrc, .txt, .lyr]
+  
+  # 是否在导入时复制歌词文件
+  copy_lyrics: true
+  
+  # 是否在移动时移动歌词文件
+  move_lyrics: true
+
+# 导入配置
+import:
+  # 复制文件而不是移动
+  copy: false
+  
+  # 写入标签
+  write: true
+  
+  # 自动标签
+  autotag: true
+  
+  # 保留原始文件名
+  preserve_original: false
+
+# 路径格式
+paths:
+  default: $albumartist/$album%aunique{}/$track $title
+  singleton: Non-Album/$artist - $title
+  comp: Compilations/$album%aunique{}/$track $title
+
+# 文件名格式
+format_item: $track. $title
+format_album: $albumartist - $album
+
+# 其他插件配置
+fetchart:
+  auto: true
+  store_source: false
+
+embedart:
+  auto: true
+  ifempty: false 
