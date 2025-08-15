@@ -8,6 +8,7 @@
 - **移动时同步**: 当使用beets移动音乐文件时，自动移动对应的歌词文件
 - **重命名歌词**: 根据新的音乐文件名自动重命名歌词文件
 - **支持多种操作**: 支持复制、移动、链接、硬链接、重链接等所有beets文件操作
+- **统一处理逻辑**: 所有歌词文件操作使用统一的方法，确保一致的行为和错误处理
 - **可配置**: 支持自定义歌词文件扩展名和其他选项
 
 ## 安装
@@ -74,15 +75,16 @@ beet copy artist:"Artist Name" /new/destination
 
 ## 工作原理
 
-插件监听以下beets事件：
+插件监听以下beets事件，并使用统一的歌词文件处理逻辑：
 
 - `item_imported`: 导入时复制歌词文件
-- `before_item_moved`: 移动前记录歌词文件位置
 - `item_moved`: 移动时同步移动歌词文件
 - `item_copied`: 复制时复制歌词文件
 - `item_linked`: 链接时复制歌词文件
 - `item_hardlinked`: 硬链接时复制歌词文件
 - `item_reflinked`: 重链接时复制歌词文件
+
+所有操作都通过统一的 `_handle_lyrics_operation` 方法处理，确保一致的行为和错误处理。
 
 ## 文件匹配规则
 
@@ -97,9 +99,9 @@ beet copy artist:"Artist Name" /new/destination
 
 插件会记录详细的操作日志：
 
-- `INFO` 级别: 成功复制/移动歌词文件
-- `DEBUG` 级别: 详细的操作信息
-- `ERROR` 级别: 操作失败的错误信息
+- `INFO` 级别: 成功复制/移动歌词文件，格式为 "操作类型 lyrics file: 源路径 -> 目标路径"
+- `DEBUG` 级别: 详细的操作信息，包括歌词文件已存在的情况
+- `ERROR` 级别: 操作失败的错误信息，包含具体的错误原因
 
 使用 `beet -v` 查看详细日志。
 
@@ -135,10 +137,16 @@ beet copy artist:"Artist Name" /new/destination
 2. 检查歌词文件扩展名是否在配置的 `extensions` 列表中
 3. 检查插件是否正确加载：`beet config -e`
 4. 使用 `beet -v` 查看详细日志
+5. 检查配置项 `copy_lyrics` 和 `move_lyrics` 是否设置为 `true`
 
 ### 权限错误
 
 确保beets有权限读取源歌词文件和写入目标目录。
+
+### 日志信息
+
+- 如果看到 "Lyrics file already in correct location" 的DEBUG信息，说明歌词文件已经在正确位置，无需操作
+- 如果看到 "Failed to copy/move lyrics file" 的ERROR信息，检查文件权限和磁盘空间
 
 ## 贡献
 
