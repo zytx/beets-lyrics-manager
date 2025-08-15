@@ -33,9 +33,4 @@ setup(
     install_requires=[
         "beets>=1.6.0",
     ],
-    entry_points={
-        "console_scripts": [
-            "beet-lyrics-manager=beetsplug.lyricsmanager:main",
-        ],
-    },
 ) 

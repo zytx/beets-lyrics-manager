@@ -51,12 +51,6 @@ def install_plugin():
     shutil.copy2(plugin_file, dest_file)
     print(f"✓ Copied plugin to: {dest_file}")
     
-    # Create __init__.py if it doesn't exist
-    init_file = plugin_dir / "__init__.py"
-    if not init_file.exists():
-        init_file.write_text("# beetsplug namespace package\n")
-        print(f"✓ Created __init__.py")
-    
     print("\nInstallation completed!")
     print("\nNext steps:")
     print("1. Add 'lyricsmanager' to your plugins list in ~/.config/beets/config.yaml")
