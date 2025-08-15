@@ -22,7 +22,6 @@ class LyricsManagerPlugin(BeetsPlugin):
 
     def __init__(self):
         super().__init__()
-        print("LyricsManagerPlugin init")
         # Register event listeners
         self.register_listener('item_imported', self.on_item_imported)
         self.register_listener('item_moved', self.on_item_moved)
@@ -36,7 +35,7 @@ class LyricsManagerPlugin(BeetsPlugin):
         self.copy_lyrics = self.config['copy_lyrics'].get(True)
         self.move_lyrics = self.config['move_lyrics'].get(True)
         
-        self._log.info(
+        self._log.debug(
             'LyricsManager plugin loaded, extensions: {0}, copy lyrics: {1}, move lyrics: {2}',
             self.lyrics_extensions, self.copy_lyrics, self.move_lyrics
         )
