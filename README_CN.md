@@ -15,7 +15,15 @@
 
 ## 安装
 
-### 方法1: 使用pip安装（推荐）
+### 方法1: 从PyPI安装（推荐）
+
+```bash
+pip install beets-lyrics-manager
+```
+
+这是最推荐的安装方式，直接从PyPI安装插件。
+
+### 方法2: 从源码安装
 
 ```bash
 git clone https://github.com/yourusername/beets-lyrics-manager.git
@@ -23,27 +31,13 @@ cd beets-lyrics-manager
 pip install -e .
 ```
 
-这是最推荐的安装方式，因为它会正确地将插件安装到 beets 的 namespace package 中。
-
-### 方法2: 手动安装
-
-将 `beetsplug/lyricsmanager.py` 文件复制到你的beets插件目录中：
-
-```bash
-# 查找beets插件目录
-python -c "import beets; print(beets.__file__)"
-# 然后将插件文件复制到 beets/plugins/ 目录
-cp beetsplug/lyricsmanager.py /path/to/beets/plugins/
-```
+这种方式从源码安装插件，适用于开发或需要最新版本的情况。
 
 ### 卸载
 
 ```bash
-# 如果使用pip安装
+# 如果从PyPI或源码安装
 pip uninstall beets-lyrics-manager
-
-# 如果手动安装，直接删除插件文件
-rm /path/to/beets/plugins/lyricsmanager.py
 ```
 
 ### 验证安装

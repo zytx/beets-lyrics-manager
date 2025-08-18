@@ -15,7 +15,15 @@ A beets plugin for automatically managing lyrics files (.lrc) when importing mus
 
 ## Installation
 
-### Method 1: Install with pip (Recommended)
+### Method 1: Install from PyPI (Recommended)
+
+```bash
+pip install beets-lyrics-manager
+```
+
+This is the most recommended installation method as it installs the plugin directly from PyPI.
+
+### Method 2: Install from source
 
 ```bash
 git clone https://github.com/yourusername/beets-lyrics-manager.git
@@ -23,27 +31,13 @@ cd beets-lyrics-manager
 pip install -e .
 ```
 
-This is the most recommended installation method as it correctly installs the plugin into beets' namespace package.
-
-### Method 2: Manual installation
-
-Copy the `beetsplug/lyricsmanager.py` file to your beets plugin directory:
-
-```bash
-# Find beets plugin directory
-python -c "import beets; print(beets.__file__)"
-# Then copy the plugin file to beets/plugins/ directory
-cp beetsplug/lyricsmanager.py /path/to/beets/plugins/
-```
+This method installs the plugin from the source code, which is useful for development or when you want the latest version.
 
 ### Uninstall
 
 ```bash
-# If installed with pip
+# If installed from PyPI or source
 pip uninstall beets-lyrics-manager
-
-# If manually installed, delete the plugin file directly
-rm /path/to/beets/plugins/lyricsmanager.py
 ```
 
 ### Verify installation
