@@ -111,6 +111,81 @@ beet copy artist:"Artist Name" /new/destination
 
 所有操作都通过统一的 `_handle_lyrics_operation` 方法处理，确保一致的行为和错误处理。
 
+## 公共 API 参考（插件入口 + 开发者接口）
+
+本项目对外暴露的**核心“组件”**只有一个：`beetsplug/lyricsmanager.py` 中的 beets 插件类 `LyricsManagerPlugin`。
+
+日常使用时你**不需要直接调用任何方法**——beets 会在对应事件发生时调用这些回调。为了单元测试或脚本化使用，插件里也提供了可直接调用的辅助方法（可视为“开发者接口”）。
+
+### 配置项（公共接口）
+
+在 beets 配置中通过 `lyricsmanager:` 节点配置：
+
+- **`lyricsmanager.extensions`**：要搜索的歌词扩展名列表（按顺序匹配）。
+  - **类型**：字符串列表
+  - **默认值**：`['.lrc']`
+  - **示例**：`extensions: [.lrc, .txt]`
+- **`lyricsmanager.copy_lyrics`**：在 copy/link/hardlink/reflink 等操作（以及导入回调）时是否复制歌词。
+  - **类型**：布尔值
+  - **默认值**：`true`
+- **`lyricsmanager.move_lyrics`**：在 move 操作时是否移动歌词。
+  - **类型**：布尔值
+  - **默认值**：`true`
+
+### 事件回调（公共集成点）
+
+插件注册的事件监听如下：
+
+- **`item_imported` → `on_item_imported(lib, item)`**
+  - 当 `copy_lyrics=true` 时，尝试查找匹配的歌词文件，并将其复制到“导入后的音乐文件旁边”（同目录、同 stem，保留歌词后缀名）。
+- **`item_moved` → `on_item_moved(item, source, destination)`**
+  - 当 `move_lyrics=true` 时，将与 `source` 对应的歌词文件移动到 `destination` 对应位置。
+- **`item_copied` → `on_item_copied(item, source, destination)`**
+  - 当 `copy_lyrics=true` 时，将与 `source` 对应的歌词文件复制到 `destination` 对应位置。
+- **`item_linked` / `item_hardlinked` / `item_reflinked`**
+  - 当 `copy_lyrics=true` 时，统一按“复制歌词”的语义处理。
+
+### 辅助方法（开发者接口）
+
+#### `LyricsManagerPlugin.find_lyrics_file(music_path) -> pathlib.Path | None`
+
+在 `music_path` 同目录下，按配置的 `extensions` 顺序寻找第一个存在的歌词文件。
+
+- **参数**：`music_path`（可为 bytes/str/Path 等路径类型，内部会统一规范化）
+- **返回**：找到则返回歌词文件 `Path`，否则返回 `None`
+
+示例：
+
+```python
+from pathlib import Path
+from beetsplug.lyricsmanager import LyricsManagerPlugin
+
+p = LyricsManagerPlugin()
+p.config['extensions'].set(['.lrc', '.txt'])
+p.lyrics_extensions = list(p.config['extensions'].as_str_seq())
+
+print(p.find_lyrics_file(Path('/music/song1.mp3')))  # 若存在则输出 /music/song1.lrc
+```
+
+#### `LyricsManagerPlugin.get_lyrics_destination(music_path, lyrics_path) -> pathlib.Path`
+
+根据“目标音乐文件路径”和“源歌词文件路径”，计算歌词应该落到哪里。
+
+- **规则**：目录与 stem 取自 `music_path`；后缀名（suffix）取自 `lyrics_path`
+
+示例：
+
+```python
+from pathlib import Path
+from beetsplug.lyricsmanager import LyricsManagerPlugin
+
+p = LyricsManagerPlugin()
+music_dst = Path('/library/Artist/Album/01 - Song.flac')
+lyrics_src = Path('/downloads/Song.lrc')
+print(p.get_lyrics_destination(music_dst, lyrics_src))
+# /library/Artist/Album/01 - Song.lrc
+```
+
 ## 文件匹配规则
 
 插件会查找与音乐文件同名的歌词文件：

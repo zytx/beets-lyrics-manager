@@ -88,19 +88,22 @@ def test_plugin_initialization():
 
 def test_configuration():
     """Test plugin configuration."""
-    # Mock configuration
-    mock_config = Mock()
-    mock_config.get.return_value.as_str_seq.return_value = ['.lrc', '.txt']
-    mock_config.get.return_value.get.return_value = True
-    
-    with patch('beetsplug.lyricsmanager.BeetsPlugin.__init__'):
-        plugin = LyricsManagerPlugin()
-        plugin.config = mock_config
-        
-        # Test custom extensions
-        plugin.lyrics_extensions = plugin.config.get('extensions', ['.lrc']).as_str_seq()
-        assert '.lrc' in plugin.lyrics_extensions
-        assert '.txt' in plugin.lyrics_extensions
+    plugin = LyricsManagerPlugin()
+
+    # Update configuration via beets/confuse config view.
+    plugin.config['extensions'].set(['.lrc', '.txt'])
+    plugin.config['copy_lyrics'].set(False)
+    plugin.config['move_lyrics'].set(False)
+
+    # Re-read values the same way the plugin does at startup.
+    plugin.lyrics_extensions = list(plugin.config['extensions'].as_str_seq())
+    plugin.copy_lyrics = plugin.config['copy_lyrics'].get(bool)
+    plugin.move_lyrics = plugin.config['move_lyrics'].get(bool)
+
+    assert '.lrc' in plugin.lyrics_extensions
+    assert '.txt' in plugin.lyrics_extensions
+    assert plugin.copy_lyrics is False
+    assert plugin.move_lyrics is False
 
 
 def main():

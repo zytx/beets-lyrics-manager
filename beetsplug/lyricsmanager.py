@@ -9,12 +9,10 @@ This plugin:
 3. Renames .lrc files to match the new music file names
 """
 
-import os
 import shutil
 from pathlib import Path
 from beets.plugins import BeetsPlugin
-from beets.util import displayable_path, syspath, bytestring_path
-from beets import config
+from beets.util import displayable_path, syspath
 
 
 class LyricsManagerPlugin(BeetsPlugin):
@@ -22,6 +20,14 @@ class LyricsManagerPlugin(BeetsPlugin):
 
     def __init__(self):
         super().__init__()
+
+        # Default configuration.
+        # Note: beets only creates keys that are explicitly declared via `add`.
+        self.config.add({
+            'extensions': ['.lrc'],
+            'copy_lyrics': True,
+            'move_lyrics': True,
+        })
         # Register event listeners
         self.register_listener('item_imported', self.on_item_imported)
         self.register_listener('item_moved', self.on_item_moved)
@@ -31,9 +37,9 @@ class LyricsManagerPlugin(BeetsPlugin):
         self.register_listener('item_reflinked', self.on_item_reflinked)
         
         # Configuration
-        self.lyrics_extensions = self.config['extensions'].get()
-        self.copy_lyrics = self.config['copy_lyrics'].get(True)
-        self.move_lyrics = self.config['move_lyrics'].get(True)
+        self.lyrics_extensions = list(self.config['extensions'].as_str_seq())
+        self.copy_lyrics = self.config['copy_lyrics'].get(bool)
+        self.move_lyrics = self.config['move_lyrics'].get(bool)
         
         self._log.debug(
             'LyricsManager plugin loaded, extensions: {0}, copy lyrics: {1}, move lyrics: {2}',
