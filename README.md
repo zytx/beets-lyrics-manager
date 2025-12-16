@@ -111,6 +111,81 @@ The plugin listens to the following beets events and uses unified lyrics file pr
 
 All operations are handled through the unified `_handle_lyrics_operation` method to ensure consistent behavior and error handling.
 
+## Public API reference (Plugin + Developer API)
+
+This project exposes **one public “component”**: the beets plugin class `LyricsManagerPlugin` in `beetsplug/lyricsmanager.py`.
+
+In normal usage, you **do not call methods directly**—beets calls the event handlers for you. For testing or custom scripting, the helper methods are also usable as a small “developer API”.
+
+### Configuration keys (public)
+
+Configure under the `lyricsmanager:` section in your beets config:
+
+- **`lyricsmanager.extensions`**: List of lyrics extensions to search, in order.
+  - **Type**: list of strings
+  - **Default**: `['.lrc']`
+  - **Example**: `extensions: [.lrc, .txt]`
+- **`lyricsmanager.copy_lyrics`**: Whether to copy lyrics on copy/link/hardlink/reflink operations (and on import handler).
+  - **Type**: boolean
+  - **Default**: `true`
+- **`lyricsmanager.move_lyrics`**: Whether to move lyrics on move operations.
+  - **Type**: boolean
+  - **Default**: `true`
+
+### Event handlers (public integration points)
+
+The plugin registers the following listeners:
+
+- **`item_imported` → `on_item_imported(lib, item)`**
+  - If `copy_lyrics` is true, tries to find a matching lyrics file and copy it to the destination next to the imported music file (same directory, same stem, lyrics suffix preserved).
+- **`item_moved` → `on_item_moved(item, source, destination)`**
+  - If `move_lyrics` is true, moves the matching lyrics file from `source` side to `destination` side.
+- **`item_copied` → `on_item_copied(item, source, destination)`**
+  - If `copy_lyrics` is true, copies the matching lyrics file from `source` side to `destination` side.
+- **`item_linked` / `item_hardlinked` / `item_reflinked`**
+  - Implemented as “copy lyrics” semantics when `copy_lyrics` is true.
+
+### Helper methods (developer API)
+
+#### `LyricsManagerPlugin.find_lyrics_file(music_path) -> pathlib.Path | None`
+
+Find the first existing lyrics file next to `music_path`, using configured `extensions` in order.
+
+- **Parameters**: `music_path` (bytes/str/Path-like accepted; internally normalized)
+- **Returns**: a `Path` to the found lyrics file, or `None`
+
+Example:
+
+```python
+from pathlib import Path
+from beetsplug.lyricsmanager import LyricsManagerPlugin
+
+p = LyricsManagerPlugin()
+p.config['extensions'].set(['.lrc', '.txt'])
+p.lyrics_extensions = list(p.config['extensions'].as_str_seq())
+
+print(p.find_lyrics_file(Path('/music/song1.mp3')))  # /music/song1.lrc (if exists)
+```
+
+#### `LyricsManagerPlugin.get_lyrics_destination(music_path, lyrics_path) -> pathlib.Path`
+
+Compute the destination lyrics path for a given destination music path and a source lyrics path.
+
+- **Rule**: destination directory and stem come from `music_path`; suffix comes from `lyrics_path`.
+
+Example:
+
+```python
+from pathlib import Path
+from beetsplug.lyricsmanager import LyricsManagerPlugin
+
+p = LyricsManagerPlugin()
+music_dst = Path('/library/Artist/Album/01 - Song.flac')
+lyrics_src = Path('/downloads/Song.lrc')
+print(p.get_lyrics_destination(music_dst, lyrics_src))
+# /library/Artist/Album/01 - Song.lrc
+```
+
 ## File matching rules
 
 The plugin looks for lyrics files with the same name as music files:
